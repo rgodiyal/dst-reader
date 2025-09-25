@@ -86,14 +86,15 @@ export function dstRead(file, pattern) {
   pattern.invertPatternVertical()
 }
 
-(function () {
-  const pattern = new Pattern();
+const pattern = new Pattern();
 
-  async function getDSTSummary(blob) {
-    pattern.restore();
-    dstRead(new jDataView(await blob.arrayBuffer(), 0), pattern);
-    pattern.moveToPositive();
+async function getDSTSummary(blob) {
+  pattern.restore();
+  dstRead(new jDataView(await blob.arrayBuffer(), 0), pattern);
+  pattern.moveToPositive();
 
-    return pattern.getColorsWithStitchCount();
-  }
-})();
+  return pattern.getColorsWithStitchCount();
+}
+
+// Make getDSTSummary available globally
+window.getDSTSummary = getDSTSummary;
