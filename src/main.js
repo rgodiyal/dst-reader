@@ -89,7 +89,7 @@ export function dstRead(file, pattern) {
 (function () {
   const pattern = new Pattern();
 
-  async function loadDst(blob) {
+  async function getDSTSummary(blob) {
     pattern.restore();
     dstRead(new jDataView(await blob.arrayBuffer(), 0), pattern);
     pattern.moveToPositive();
