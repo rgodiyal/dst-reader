@@ -1,7 +1,7 @@
 'use strict';
 
 import jDataView from "./jdataview";
-import { Color, Pattern } from "./pattern";
+import { Pattern } from "./pattern";
 
 export const stitchTypes = {
   normal: 0,
@@ -86,48 +86,14 @@ export function dstRead(file, pattern) {
   pattern.invertPatternVertical()
 }
 
-async function getFileAsBlob(url) {
-  const result = await fetch(url);
-  return await result.blob();
-}
-
 (function () {
   const pattern = new Pattern();
-  const preview = document.querySelector('#dst-preview');
 
   async function loadDst(blob) {
     pattern.restore();
     dstRead(new jDataView(await blob.arrayBuffer(), 0), pattern);
     pattern.moveToPositive();
-    pattern.drawSVG(preview);
 
-    preview.dispatchEvent(
-      new CustomEvent('dst-loaded', {
-        detail: pattern.getColorsWithStitchCount()
-      })
-    );
+    return pattern.getColorsWithStitchCount();
   }
-
-  preview.addEventListener('dst-added', async function (e) {
-    loadDst(await getFileAsBlob(e.detail));
-  });
-
-  preview.addEventListener('dst-uploaded', async function (e) {
-    await loadDst(new Blob([e.detail]));
-  });
-
-  preview.addEventListener('color-loaded', function (e) {
-    (e.detail ?? []).forEach(({ id, r, g, b, description }) => {
-      pattern.addColor(new Color(id, r, g, b, description))
-    });
-  });
-
-  preview.addEventListener('color-changed', function (e) {
-    const { colorIndex, id, r, g, b, description } = e.detail;
-    pattern.updateColor(colorIndex, new Color(id, r, g, b, description));
-  });
-
-  preview.addEventListener('draw-pattern', function (e) {
-    pattern.drawSVG(preview);
-  });
 })();
