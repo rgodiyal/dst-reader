@@ -173,6 +173,14 @@ export class Pattern {
     }));
   }
 
+  getColorIndexStitches() {
+    return this.colors.map((color, colorIndex) => ({
+      colorIndex: colorIndex,
+      stitches: this.stitches.filter((stitch) => stitch.color === colorIndex)
+        .length,
+    }));
+  }
+
   restore() {
     // this.colors = []
     this.stitches = [];

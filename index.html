@@ -20,26 +20,23 @@
             const colors = await getDSTSummary(file);
             console.log(colors);
             const dstPreview = document.querySelector('#dst-preview');
-            
+
             // Calculate totals
             const totalStitches = colors.reduce((sum, color) => sum + color.stitches, 0);
             const totalColors = colors.length;
-            
+
             // Create color display HTML
             const colorItems = colors.map((colorData, index) => `
                 <div class="color-item" style="display: flex; align-items: center; margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
-                    <div class="color-swatch" style="width: 30px; height: 30px; background-color: rgb(${colorData.color.r}, ${colorData.color.g}, ${colorData.color.b}); border: 1px solid #ccc; margin-right: 15px; border-radius: 3px;"></div>
                     <div class="color-info" style="flex: 1;">
                         <div style="font-weight: bold; margin-bottom: 5px;">Color ${colorData.colorIndex + 1}</div>
-                        <div style="color: #666; font-size: 14px;">RGB: ${colorData.color.r}, ${colorData.color.g}, ${colorData.color.b}</div>
-                        <div style="color: #666; font-size: 14px;">Description: ${colorData.color.description}</div>
                     </div>
                     <div class="stitch-count" style="font-weight: bold; font-size: 18px; color: #333;">
                         ${colorData.stitches.toLocaleString()} stitches
                     </div>
                 </div>
             `).join('');
-            
+
             dstPreview.innerHTML = `
                 <div style="max-width: 800px; margin: 0 auto; padding: 20px;">
                     <h2 style="text-align: center; color: #333; margin-bottom: 30px;">DST Pattern Summary</h2>

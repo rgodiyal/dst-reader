@@ -1,4 +1,4 @@
-'use strict';
+"use strict";
 
 import jDataView from "./jdataview";
 import { Pattern } from "./pattern";
@@ -8,15 +8,15 @@ export const stitchTypes = {
   jump: 1,
   trim: 2,
   stop: 4,
-  end: 8
+  end: 8,
 };
 
 export function decodeExp(b2) {
   let returnCode = 0;
-  if (b2 === 0xF3) {
+  if (b2 === 0xf3) {
     return stitchTypes.end;
   }
-  if ((b2 & 0xC3) === 0xC3) {
+  if ((b2 & 0xc3) === 0xc3) {
     return stitchTypes.trim | stitchTypes.stop;
   }
   if (b2 & 0x80) {
@@ -35,55 +35,55 @@ export function dstRead(file, pattern) {
     prevJump = false,
     thisJump = false,
     b = [],
-    byteCount = file.byteLength
+    byteCount = file.byteLength;
 
-  file.seek(512)
+  file.seek(512);
   while (file.tell() < byteCount - 3) {
-    b[0] = file.getUint8()
-    b[1] = file.getUint8()
-    b[2] = file.getUint8()
+    b[0] = file.getUint8();
+    b[1] = file.getUint8();
+    b[2] = file.getUint8();
 
-    x = 0
-    y = 0
+    x = 0;
+    y = 0;
 
     // Decoding x and y coordinates
-    if (b[0] & 0x01) x += 1
-    if (b[0] & 0x02) x -= 1
-    if (b[0] & 0x04) x += 9
-    if (b[0] & 0x08) x -= 9
-    if (b[0] & 0x80) y += 1
-    if (b[0] & 0x40) y -= 1
-    if (b[0] & 0x20) y += 9
-    if (b[0] & 0x10) y -= 9
+    if (b[0] & 0x01) x += 1;
+    if (b[0] & 0x02) x -= 1;
+    if (b[0] & 0x04) x += 9;
+    if (b[0] & 0x08) x -= 9;
+    if (b[0] & 0x80) y += 1;
+    if (b[0] & 0x40) y -= 1;
+    if (b[0] & 0x20) y += 9;
+    if (b[0] & 0x10) y -= 9;
 
-    if (b[1] & 0x01) x += 3
-    if (b[1] & 0x02) x -= 3
-    if (b[1] & 0x04) x += 27
-    if (b[1] & 0x08) x -= 27
-    if (b[1] & 0x80) y += 3
-    if (b[1] & 0x40) y -= 3
-    if (b[1] & 0x20) y += 27
-    if (b[1] & 0x10) y -= 27
+    if (b[1] & 0x01) x += 3;
+    if (b[1] & 0x02) x -= 3;
+    if (b[1] & 0x04) x += 27;
+    if (b[1] & 0x08) x -= 27;
+    if (b[1] & 0x80) y += 3;
+    if (b[1] & 0x40) y -= 3;
+    if (b[1] & 0x20) y += 27;
+    if (b[1] & 0x10) y -= 27;
 
-    if (b[2] & 0x04) x += 81
-    if (b[2] & 0x08) x -= 81
-    if (b[2] & 0x20) y += 81
-    if (b[2] & 0x10) y -= 81
+    if (b[2] & 0x04) x += 81;
+    if (b[2] & 0x08) x -= 81;
+    if (b[2] & 0x20) y += 81;
+    if (b[2] & 0x10) y -= 81;
 
     // Decoding flags
-    flags = decodeExp(b[2])
-    thisJump = !!(flags & stitchTypes.jump)
+    flags = decodeExp(b[2]);
+    thisJump = !!(flags & stitchTypes.jump);
 
     if (prevJump) {
-      flags |= stitchTypes.jump
+      flags |= stitchTypes.jump;
     }
 
-    pattern.addStitchRel(x, y, flags, true)
-    prevJump = thisJump
+    pattern.addStitchRel(x, y, flags, true);
+    prevJump = thisJump;
   }
 
-  pattern.addStitchRel(0, 0, stitchTypes.end, true)
-  pattern.invertPatternVertical()
+  pattern.addStitchRel(0, 0, stitchTypes.end, true);
+  pattern.invertPatternVertical();
 }
 
 const pattern = new Pattern();
@@ -93,7 +93,7 @@ async function getDSTSummary(blob) {
   dstRead(new jDataView(await blob.arrayBuffer(), 0), pattern);
   pattern.moveToPositive();
 
-  return pattern.getColorsWithStitchCount();
+  return pattern.getColorIndexStitches();
 }
 
 // Make getDSTSummary available globally
